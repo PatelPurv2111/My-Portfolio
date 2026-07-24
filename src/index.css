@@ -1,0 +1,195 @@
+@import "tailwindcss";
+
+/* ---- semantic tokens that flip by theme ---- */
+:root {
+  --bg: #f2f0ea;
+  --surface: #ffffff;
+  --card: #faf9f5;
+  --line: #d9d6cd;
+  --line2: #c4c0b4;
+  --fg: #121215;
+  --dim: #55555f;
+  --faint: #8b8a90;
+  --accent: #0ea5e9;
+  --accent2: #7c3aed;
+  --shadow: 0 20px 50px -30px rgba(0, 0, 0, 0.4);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #08090c; --surface: #0e0f15; --card: #101119;
+    --line: #23242c; --line2: #313340;
+    --fg: #f0f0f4; --dim: #9a9ba6; --faint: #63646f;
+    --shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
+  }
+}
+[data-theme="dark"] {
+  --bg: #08090c; --surface: #0e0f15; --card: #101119;
+  --line: #23242c; --line2: #313340;
+  --fg: #f0f0f4; --dim: #9a9ba6; --faint: #63646f;
+  --shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
+}
+
+/* map tokens to Tailwind utilities (inline => utilities reference the live var) */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-line2: var(--line2);
+  --color-fg: var(--fg);
+  --color-dim: var(--dim);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent2: var(--accent2);
+  --font-display: "Archivo Black", "Arial Black", sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  transition: background 0.4s, color 0.4s;
+}
+::selection { background: var(--accent); color: #fff; }
+
+.font-display { font-family: var(--font-display); }
+.font-mono { font-family: var(--font-mono); }
+
+/* ---- reusable pieces ---- */
+.pill {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font-size: 14px; text-decoration: none; color: var(--fg);
+  background: var(--surface); border: 1px solid var(--line);
+  padding: 0.56rem 1rem; border-radius: 999px; box-shadow: var(--shadow);
+  transition: border-color 0.2s, transform 0.2s;
+}
+.pill:hover { transform: translateY(-1px); border-color: var(--line2); }
+.btn {
+  display: inline-flex; align-items: center; font-size: 14px; font-weight: 600;
+  text-decoration: none; color: var(--fg);
+  background: var(--surface); border: 1px solid var(--line);
+  padding: 0.75rem 1.25rem; border-radius: 999px;
+  transition: border-color 0.2s, transform 0.2s, background 0.2s, color 0.2s;
+}
+.btn:hover { transform: translateY(-2px); border-color: var(--line2); }
+.btn-primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.btn-primary:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* ---- Aurora background ---- */
+.aurora {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.5;
+  will-change: transform;
+}
+.aurora--1 { top: -12%; left: 8%; width: 46vw; height: 46vw;
+  background: radial-gradient(circle, var(--accent), transparent 70%);
+  animation: drift1 22s ease-in-out infinite; }
+.aurora--2 { top: -6%; right: 4%; width: 40vw; height: 40vw;
+  background: radial-gradient(circle, var(--accent2), transparent 70%);
+  animation: drift2 26s ease-in-out infinite; }
+.aurora--3 { top: 30%; left: 40%; width: 34vw; height: 34vw;
+  background: radial-gradient(circle, color-mix(in oklab, var(--accent) 60%, var(--accent2)), transparent 70%);
+  animation: drift1 30s ease-in-out infinite reverse; }
+:root:not([data-theme="light"]) .aurora,
+[data-theme="dark"] .aurora { opacity: 0.28; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .aurora { opacity: 0.45; } }
+@keyframes drift1 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(6%, 8%) scale(1.12); } }
+@keyframes drift2 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-8%, 5%) scale(0.9); } }
+
+/* ---- Marquee ---- */
+.marquee { overflow: hidden; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 18px 0; }
+.marquee__track { display: flex; align-items: center; width: max-content; animation: marquee 34s linear infinite; }
+.marquee:hover .marquee__track { animation-play-state: paused; }
+.marquee__item { display: inline-flex; align-items: center; gap: 34px; padding-right: 34px; }
+.marquee__item .font-display { font-size: clamp(28px, 5vw, 56px); letter-spacing: -0.01em; white-space: nowrap; }
+.marquee__item i { font-size: clamp(18px, 3vw, 32px); }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* ---- Border beam (animated gradient border) ---- */
+@property --beam-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.beam::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(from var(--beam-angle),
+    transparent 0deg, var(--accent) 40deg, var(--accent2) 95deg, transparent 150deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  opacity: 0.5;
+  pointer-events: none;
+  z-index: 5;
+  animation: beamspin 6s linear infinite;
+}
+.beam:hover::after { opacity: 1; }
+@keyframes beamspin { to { --beam-angle: 360deg; } }
+
+/* ---- Meteors (shooting stars) ---- */
+.meteor {
+  position: absolute;
+  height: 2px; width: 2px;
+  border-radius: 9999px;
+  background: var(--accent);
+  box-shadow: 0 0 6px 1px color-mix(in oklab, var(--accent) 60%, transparent);
+  rotate: 215deg;
+  animation: meteor linear infinite;
+}
+.meteor::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 60px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+}
+@keyframes meteor {
+  0% { transform: translateX(0); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translateX(-560px); opacity: 0; }
+}
+
+/* ---- Shiny CTA (sheen sweep) ---- */
+.shine { position: relative; overflow: hidden; }
+.shine::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -160%;
+  width: 55%; height: 100%;
+  transform: skewX(-20deg);
+  background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
+  animation: shine 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes shine { 0% { left: -160%; } 55%, 100% { left: 160%; } }
+
+/* ---- Animated dot grid ---- */
+.dot-grid {
+  background-image: radial-gradient(color-mix(in oklab, var(--accent) 55%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+  opacity: 0.45;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, #000 0%, transparent 78%);
+          mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, #000 0%, transparent 78%);
+  animation: dotdrift 9s linear infinite;
+}
+@keyframes dotdrift { to { background-position: 22px 22px; } }
+
+/* ---- Accordion body animation ---- */
+.acc-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s ease; }
+.acc-body.open { grid-template-rows: 1fr; }
+.acc-body > div { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .aurora, .marquee__track, .beam::after, .meteor, .shine::after, .dot-grid { animation: none !important; }
+  .meteor, .shine::after { display: none; }
+}
